@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -29,10 +31,12 @@ jobs:
         run: gradle -p proyecto assembleDebug
       - name: Guardar APK en el repositorio
         run: |
-          cp proyecto/app/build/outputs/apk/debug/app-debug.apk Escaner.apk
+          cp proyecto/app/build/outputs/apk/debug/app-debug.apk /tmp/Escaner.apk
+          git fetch origin ${{ github.ref_name }}
+          git reset --hard origin/${{ github.ref_name }}
+          cp /tmp/Escaner.apk Escaner.apk
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -f Escaner.apk
           git commit -m "APK ${{ github.run_number }}"
-          git pull --rebase
           git push
